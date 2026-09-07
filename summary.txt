@@ -1,0 +1,454 @@
+================================================================================
+POST-QUANTUM SECURE HYBRID RF-VLC VEHICULAR COMMUNICATION NETWORK FRAMEWORK
+COMPREHENSIVE TECHNICAL SUMMARY, MATHEMATICAL SPECIFICATION & EXTENSION GUIDE
+================================================================================
+
+Date: July 2026
+Workspace Path: c:\Users\hp\OneDrive\Desktop\IIIT DELHI INTERNSHIP\CODES
+Dataset Size: 10,252 vehicular network snapshots (279 features)
+Target Application: Joint Communication-Security Optimization for Hybrid RF-VLC Vehicular Networks under Post-Quantum Cryptography (PQC)
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE PROJECT OVERVIEW & RESEARCH OBJECTIVE
+--------------------------------------------------------------------------------
+Vehicular Ad-hoc Networks (VANETs) and Connected Autonomous Vehicles (CAVs) 
+rely heavily on Wireless Communication for Safety-Critical Messages (BSMs/CAMs). 
+Hybrid Radio Frequency (RF) and Visible Light Communication (VLC) networks offer 
+high data rates, low latency, and complementary coverage (RF for non-line-of-sight 
+and wide area, VLC for high-density line-of-sight communication immune to RF jamming).
+
+However, traditional public-key cryptography standards (ECDSA, ECDH, RSA) used in 
+IEEE 1609.2 and ETSI TS 103097 are vulnerable to Shor's algorithm running on future 
+Quantum Computers. Replacing classical algorithms with Post-Quantum Cryptography (PQC) 
+introduces significant computational, memory, and bandwidth overheads (e.g., larger 
+public keys and signatures, higher key generation and signing delays).
+
+This project implements a complete, end-to-end framework for Joint Communication-Security 
+Optimization in Hybrid RF-VLC Vehicular Networks. Using a hybrid Multi-Criteria Decision 
+Making (MCDM) approach based on Analytic Hierarchy Process (AHP) and Entropy Weight Method 
+(EWM), the system dynamically evaluates both link selection (RF vs. VLC vs. Hybrid) and 
+cryptographic scheme selection across 5 candidate cryptographic suites.
+
+--------------------------------------------------------------------------------
+2. SYSTEM ARCHITECTURE & END-TO-END PIPELINE
+--------------------------------------------------------------------------------
+The full research and data processing pipeline consists of 4 main stages:
+
+  [1. SUMO Mobility Engine]
+         │  Generates realistic vehicular trajectories (speed, acceleration, 
+         ▼  distance between vehicles, node density).
+  [2. NS-3 Communication Simulator]
+         │  Simulates physical RF, VLC, and Hybrid links. Computes channel gains, 
+         ▼  SNR/SINR, path loss, delay, capacity, BER, and outage probability.
+  [3. PQC Extension Layer (add_pqc_layer.py)]
+         │  Injects post-quantum and classical crypto parameters (ML-KEM, ML-DSA, 
+         ▼  Falcon, SPHINCS+, ECC, RSA, AES-256-GCM) with lognormal execution jitter, 
+            eavesdrop models, memory usage, energy overhead, and AHP/EWM utility scoring.
+  [4. Analysis & Decision Engine (compute_stats.py, plot_pqc_figures_part1/part2.py)]
+         │  Computes statistical metrics, selection distributions, machine learning 
+         ▼  feature importances, and generates 30 publication-quality figures (PNG + PDF).
+
+--------------------------------------------------------------------------------
+3. EVALUATED CRYPTOGRAPHIC SCHEMES & PARAMETERS
+--------------------------------------------------------------------------------
+Five cryptographic suites are benchmarked under single-core ARM/x86_64 embedded OBU 
+specifications (1.5W power budget, 100ms BSM packet generation deadline):
+
+1) PQC_MLKEM_MLDSA (PROPOSED SUITE):
+   - KEM: ML-KEM-768 (FIPS 203 / Kyber-768) ➔ KeyGen=11μs, Encap=13μs, Decap=20μs
+     Sizes: PK=1184B, SK=2400B, CT=1088B
+   - Signature: ML-DSA-65 (FIPS 204 / Dilithium-3) ➔ KeyGen=60μs, Sign=90μs, Verify=70μs
+     Sizes: PK=1952B, SK=4000B, Sig=3293B
+   - Symmetric AEAD: AES-256-GCM (wolfCrypt 2,900 MB/s) ➔ Tag=16B, IV=12B
+   - Quantum Safe: YES (Lattice-based, Module Learning With Errors / Ring-LWE)
+
+2) ECC_ECDSA (CLASSICAL BASELINE 1):
+   - KEM: ECDH-P256 ➔ KeyGen=49μs, Encap=49μs, Decap=49μs (PK=64B, SK=32B, CT=64B)
+   - Signature: ECDSA-P256 ➔ KeyGen=49μs, Sign=49μs, Verify=152μs (PK=64B, SK=32B, Sig=64B)
+   - Symmetric AEAD: AES-256-GCM
+   - Quantum Safe: NO (Shor-breakable)
+
+3) RSA2048 (CLASSICAL BASELINE 2):
+   - KEM/Enc: RSA-2048 ➔ KeyGen=70000μs, Encap=45μs, Decap=991μs (PK=256B, SK=256B, CT=256B)
+   - Signature: RSA-2048 ➔ KeyGen=70000μs, Sign=991μs, Verify=45μs (PK=256B, SK=256B, Sig=256B)
+   - Symmetric AEAD: AES-256-GCM
+   - Quantum Safe: NO (Shor-breakable)
+
+4) PQC_KYBER_FALCON (PQC COMPARISON BASELINE 1):
+   - KEM: Kyber-768 ➔ KeyGen=11μs, Encap=13μs, Decap=20μs
+   - Signature: Falcon-512 (FIPS 206) ➔ KeyGen=5000μs, Sign=3280μs, Verify=50μs
+     Sizes: PK=897B, SK=1281B, Sig=690B
+   - Symmetric AEAD: AES-256-GCM
+   - Quantum Safe: YES (NTRU lattice with Fourier sampling)
+
+5) PQC_KYBER_SPHINCS (PQC COMPARISON BASELINE 2):
+   - KEM: Kyber-768 ➔ KeyGen=11μs, Encap=13μs, Decap=20μs
+   - Signature: SPHINCS+-128s ➔ KeyGen=100μs, Sign=131,900μs (131.9ms), Verify=1500μs
+     Sizes: PK=32B, SK=64B, Sig=7856B
+   - Symmetric AEAD: AES-256-GCM
+   - Quantum Safe: YES (Stateless hash-based signature)
+
+--------------------------------------------------------------------------------
+4. MATHEMATICAL UTILITY FRAMEWORK & FORMULATION
+--------------------------------------------------------------------------------
+The core optimization objective balances communication quality, security level, 
+and resource consumption overhead into a scalar Utility metric U.
+
+4.1. Joint Utility Function Equation:
+     U = w_C * C_n - w_D * D_n - w_O * P_out + w_S * S_n - w_H * O_n
+
+     where:
+       C_n   = Normalized Secure Throughput (higher is better)
+       D_n   = Normalized Secure Delay (lower is better, subtracted)
+       P_out = Secure Outage Probability (lower is better, subtracted)
+       S_n   = Composite Security Score (higher is better)
+       O_n   = Composite Cryptographic Overhead (lower is better, subtracted)
+       w_C, w_D, w_O, w_S, w_H = AHP-derived weights (sum to 1.0)
+
+4.2. AHP Weight Derivation for Utility Components:
+     Pairwise matrix priorities (Security > Throughput > Overhead > Delay > Outage):
+       - w_C (Throughput) = 0.2646
+       - w_D (Delay)      = 0.0883
+       - w_O (Outage)     = 0.0543
+       - w_S (Security)   = 0.4283
+       - w_H (Overhead)   = 0.1645
+     Consistency Ratio: CR = 0.0163 (< 0.10 threshold, mathematically consistent).
+
+4.3. Composite Security Score (S_n):
+     S_n = w1*C_s + w2*A_s + w3*K_s + w4*I_s + w5*R_s + w6*P_s
+
+     Submetric Definitions & Formulas:
+       1) Confidentiality Score (C_s):
+          C_s = 1.0 - (CapturedPackets / TransmittedPackets)
+       2) Authentication Score (A_s):
+          A_s = VerifiedMessages / TotalMessages (via signature verification gate)
+       3) Key Security Score (K_s):
+          K_s = SuccessfulKeyExchanges / TotalKeyExchanges
+       4) Integrity Score (I_s):
+          I_s = PacketsPassingIntegrityCheck / ReceivedPackets (via AES-GCM tag gate)
+       5) Replay Resistance Score (R_s):
+          R_s = 1.0 - (ReplayAccepted / ReplayAttempts) (under 5% ETSI threat model)
+       6) Physical Security Score (P_s):
+          P_s = 1.0 - P_int_active - penalty * (1.0 - P_int_active)
+
+     AHP Weights for Security Submetrics:
+       - w1 (Confidentiality)   = 0.1293
+       - w2 (Authentication)    = 0.3540  (Highest priority in V2X BSM)
+       - w3 (Key Security)      = 0.2033
+       - w4 (Integrity)         = 0.2033
+       - w5 (Replay Resistance) = 0.0682
+       - w6 (Physical Security) = 0.0418
+     Consistency Ratio: CR = 0.0093 (< 0.10 threshold).
+
+4.4. Physical Security Interception Models (P_int):
+     - RF Link:
+       P_int_RF = exp(-alpha_RF * max(SNR_RF_dB, 0)),  alpha_RF = 0.02
+       (Omnidirectional broadcast; interception probability decreases with lower SNR)
+     - VLC Link:
+       P_int_VLC = LOS * P_FOV * P_alignment
+       where P_FOV = (1 - cos(60°))/2 = 0.25 (solid-angle receiver FOV constraint)
+       P_alignment = exp(-Distance_m / 30.0)
+     - Hybrid Link:
+       P_int_Hybrid = 0.5 * P_int_RF + 0.5 * P_int_VLC
+
+4.5. Entropy Weight Method (EWM) for Cryptographic Overhead (O_n):
+     O_n = w_t * T_n + w_b * B_n + w_m * M_n
+
+     where T_n = Normalized Time Overhead, B_n = Bandwidth Overhead, M_n = Normalized Memory Overhead.
+     Derived EWM Weights from dataset entropy:
+       - w_t (Time Overhead)     = 0.4439
+       - w_b (Bandwidth Overhead)= 0.0152
+       - w_m (Memory Overhead)   = 0.5409
+
+4.6. Decision & Selection Rules:
+     - Crypto Scheme Selection:
+       Selected_Crypto = argmax_{scheme ∈ {1..5}} (CryptoUtility_{scheme})
+     - Secure Link Selection:
+       Selected_Link_Sec = argmax_{link ∈ {RF, VLC, Hybrid}} (U_{link})
+
+--------------------------------------------------------------------------------
+4.7. ANALYTIC CRYPTOGRAPHIC STRENGTH FACTOR (CSF) -- Added July 2026
+     [Section 6.5 of add_pqc_layer.py, lines ~597-779]
+--------------------------------------------------------------------------------
+MOTIVATION:
+     Prior to this addition, security submetrics C_s, A_s, K_s, I_s were computed
+     purely from channel-BER outcomes (packet counts from bit-flip simulations).
+     PQC schemes achieved higher security only due to larger ciphertext/signature
+     sizes (which cause more BER failures) -- actually *hurting* PQC scores.
+     Quantum resistance had NO effect on Confidentiality or Key Security.
+     The only analytic quantum signal was a flat scalar: quantum_discount = 0.25.
+
+NEW MODEL -- CRYPTOGRAPHIC STRENGTH FACTOR (CSF):
+     For each cryptographic primitive, a scalar CSF ∈ (0,1] is derived from
+     published NIST security levels, representing the probability that a
+     dual-threat adversary (classical + quantum) CANNOT break the primitive.
+
+     CSF Formula:
+       CSF = W_c × σ_c(b_c) + W_q × σ_q(b_q)
+
+       σ(b, b_ref, T) = 1 / (1 + exp(-(b - b_ref) / T))   [sigmoid mapping]
+
+     Dual-Threat Attacker Weights:
+       W_classical = 0.40  (near-term classical adversary)
+       W_quantum   = 0.60  (long-term CRQC / HNDL adversary)
+       Rationale: V2X infrastructure has 10-15 year deployment lifetime (ETSI EN
+       303 097). ENISA Quantum Threat Landscape (2022) estimates >50% probability
+       of a CRQC breaking RSA-2048/ECC within 15 years. HNDL (Harvest-Now-Decrypt-
+       Later) makes the quantum threat relevant to ALL traffic captured today.
+
+     Sigmoid Parameters:
+       Classical: b_ref=112 bits (NIST SP 800-57 minimum), T=30 bits
+       Quantum:   b_ref=100 bits (conservative Category-1 lower bound), T=25 bits
+
+NIST SECURITY LEVELS TABLE (FIPS 203/204/205, SP 800-57):
+     Scheme               Classical_KEM  Quantum_KEM  Classical_Sig  Quantum_Sig
+     ──────────────────────────────────────────────────────────────────────────
+     ML-KEM-768+ML-DSA-65      178           178           178          178   [Cat.3]
+     ML-KEM-768+SPHINCS+-128f  178           178           128          128   [Cat.1]
+     ECDH-P256+ECDSA-P256      128             0           128            0   [Shor]
+     RSA-2048                  112             0           112            0   [Shor]
+     AES-256-GCM (all)         256           128            --           --   [Grover]
+
+COMPUTED CSF VALUES (exact):
+     PQC_MLKEM_MLDSA:   CSF_KEM=0.9347, CSF_Sig=0.9347
+     PQC_MLKEM_SPHINCS: CSF_KEM=0.9347, CSF_Sig=0.7045
+     ECC_ECDSA:         CSF_KEM=0.2629, CSF_Sig=0.2629   ← Shor heavily penalizes
+     RSA2048:           CSF_KEM=0.2108, CSF_Sig=0.2108   ← even lower (112-bit classical)
+     AES-256-GCM:       CSF_AES=0.8491
+
+SUBMETRIC BLENDING FORMULA:
+     score_final = score_channel × (alpha × CSF + (1 - alpha))
+
+     Blending alpha values:
+       CSF_ALPHA_CONFIDENTIALITY = 0.70  (C_s: KEM/key-recovery attack resistance)
+       CSF_ALPHA_KEY_SECURITY    = 0.80  (K_s: KEM break, primary Shor target)
+       CSF_ALPHA_AUTHENTICATION  = 0.75  (A_s: signature forgery resistance)
+       CSF_ALPHA_INTEGRITY       = 0.50  (I_s: AES-256-GCM shared by all schemes)
+
+EXPECTED IMPROVEMENT (channel score assumed 0.97):
+     Submetric       PQC_ML-KEM+ML-DSA  ECC+ECDSA  Improvement
+     ─────────────────────────────────────────────────────────
+     Confidentiality     0.9257            0.4695     +97.2%
+     Key Security        0.9193            0.3980    +131.0%
+     Authentication      0.9225            0.4338    +112.7%
+     Integrity           0.8968            0.8968       0.0%  (all use AES-256-GCM)
+
+NEW EXPORTED COLUMNS PER SCHEME:
+     {scheme}_CSF_KEM             -- Combined dual-threat KEM strength factor
+     {scheme}_CSF_Sig             -- Combined dual-threat signature strength factor
+     {scheme}_ClassicalSecBits_KEM -- NIST classical security bits (KEM)
+     {scheme}_QuantumSecBits_KEM   -- NIST quantum security bits (KEM)
+     {scheme}_ClassicalSecBits_Sig -- NIST classical security bits (Signature)
+     {scheme}_QuantumSecBits_Sig   -- NIST quantum security bits (Signature)
+     {scheme}_C_s_channel         -- Pre-CSF raw channel confidentiality score
+     {scheme}_A_s_channel         -- Pre-CSF raw channel authentication score
+     {scheme}_K_s_channel         -- Pre-CSF raw channel key security score
+     {scheme}_I_s_channel         -- Pre-CSF raw channel integrity score
+
+PHYSICAL SECURITY (P_s) CHANGE:
+     Old: Ps = (1 - P_int_active) - 0.25 × (1 - P_int_active)  [flat quantum_discount]
+     New: Ps = (1 - P_int_active) × CSF_KEM_sn                 [NIST-derived]
+     Effect: ML-KEM-768 P_s ≈ 0.93×(1-P_int); ECC P_s ≈ 0.26×(1-P_int) → 3.6× gap.
+
+MATHEMATICAL JUSTIFICATION (IEEE paper):
+     The blending formula is equivalent to a Dolev-Yao compositional threat model:
+     end-to-end security = P(channel survived) × P(adversary cannot decrypt captured).
+     These two events are independent: channel BER is a physical property; CSF is
+     an algorithmic property. Their product gives the joint probability of both
+     conditions holding, which is the correct definition of end-to-end security.
+     References: Dolev & Yao (1983); Bellare-Rogaway IND-CCA2 model; NIST SP 800-175B.
+
+--------------------------------------------------------------------------------
+5. CODEBASE DIRECTORY & FILE-BY-FILE BREAKDOWN
+--------------------------------------------------------------------------------
+Directory Path: c:\Users\hp\OneDrive\Desktop\IIIT DELHI INTERNSHIP\CODES
+
+1) Final_Dataset.csv (3.8 MB, 10,252 rows x 41 columns)
+   - The original physical/communication layer dataset generated from SUMO + NS-3.
+   - Contains features: Vehicle Speed, Distance_m, SNR_RF_dB, SNR_VLC_dB, SINR_RF_dB, 
+     SINR_VLC_dB, Channel_Gain_RF, Channel_Gain_VLC, LOS, RF_BER, VLC_BER, Hybrid_BER, 
+     RF_Capacity_bps, VLC_Capacity_bps, Hybrid_Capacity_bps, RF_Delay_ms, VLC_Delay_ms, 
+     Hybrid_Delay_ms, RF_Outage, VLC_Outage, Hybrid_Outage, Selected_Link.
+
+2) add_pqc_layer.py (25.0 KB, 500 lines)
+   - Core Python script implementing the PQC evaluation engine.
+   - Reads `Final_Dataset.csv`, applies lognormal timing jitter generators, computes per-scheme 
+     timing (μs), energy (μJ), CPU %, memory usage (B), packet counts, security submetric scores, 
+     secure delay/throughput/BER/outage, AHP weights, EWM overhead weights, joint utility scores, 
+     and exports `Final_Dataset_with_PQC.csv`.
+   - Includes strict sanity assertions ensuring no original column is mutated or dropped.
+
+3) Final_Dataset_with_PQC.csv (39.7 MB, 10,252 rows x 279 columns)
+   - Expanded dataset output. Preserves all 41 original columns and appends 238 PQC columns:
+     - 47 per-scheme metrics x 5 schemes = 235 scheme-specific columns:
+       (e.g., PQC_MLKEM_MLDSA_T_crypto_ms, PQC_MLKEM_MLDSA_SecurityScore, PQC_MLKEM_MLDSA_CryptoUtility, etc.)
+     - 5 global columns: U_RF, U_VLC, U_Hybrid, Selected_Crypto, Selected_Link_Sec.
+
+4) compute_stats.py (4.9 KB, 116 lines)
+   - Analytical reporting script. Reads `Final_Dataset_with_PQC.csv` and computes:
+     - Full Mean ± Std, Min, Max for all metrics across all 5 schemes.
+     - Distribution of Selected_Crypto and Selected_Link_Sec.
+     - Best/Worst scheme ranking per metric.
+     - Exact percentage improvement of Proposed ML-KEM+ML-DSA vs ECC+ECDSA and RSA-2048.
+
+5) plot_pqc_figures_part1.py (23.9 KB, 408 lines)
+   - Generates Figures 1 to 15 (publication-quality, 300 DPI PNG + vector PDF).
+   - Configured with Times New Roman GFM style, custom color palettes, and value labels.
+
+6) plot_pqc_figures_part2.py (24.7 KB, 447 lines)
+   - Generates Figures 16 to 30.
+   - Includes heatmaps, radar charts, CDFs, KDE distributions, pair plots, parallel coordinates, 
+     and Random Forest feature importance attribution.
+
+7) Dataset_FInal.ipynb (108.5 KB)
+   - Jupyter Notebook containing initial exploratory data analysis (EDA), dataset verification, 
+     and experimental plots.
+
+8) Final_Utility_Function_Framework_RFVLC_PQC.docx (35.2 KB)
+   - Theoretical research document providing detailed mathematical formulations, AHP derivation steps, 
+     EWM entropy equations, NS-3 FlowMonitor mapping tables, and target paper comparison structures.
+
+9) part1_log.txt & part2_log.txt (1.7 KB each)
+   - Execution log files capturing plot generation output for Figures 1–30.
+
+10) PQC_Figures/ (60 files: 30 PNGs + 30 PDFs)
+    Complete listing of generated figures:
+    - Fig01_Performance_Metrics: Grouped bar chart of Crypto Time, Secure Delay, Secure Throughput.
+    - Fig02_Security_Utility: Dual bar chart of Security Score vs Crypto Utility.
+    - Fig03_Overhead_Metrics: Breakdown of Time, Bandwidth, Memory, and Composite Overhead.
+    - Fig04_Energy_Consumption: Operational energy breakdown (KeyGen, Encap, Decap, Sign, Verify, AES).
+    - Fig05_CPU_Memory: CPU Utilization (%) vs Memory Footprint (kB).
+    - Fig06_Security_Submetrics: 6-submetric security radar/bar comparison.
+    - Fig07_Utility_Ranking: Sorted ranking of schemes by Crypto Utility score.
+    - Fig08_BoxPlot_CryptoTime: Box plot of execution time distribution across 10,252 samples.
+    - Fig09_BoxPlot_SecureDelay: Box plot of end-to-end secure delay.
+    - Fig10_BoxPlot_SecureThroughput: Box plot of secure throughput.
+    - Fig11_Violin_SecurityScore: Violin plot showing density distribution of security scores.
+    - Fig12_Violin_CryptoOverhead: Violin plot of cryptographic overhead density.
+    - Fig13_Scatter_Overhead_Security: Scatter plot highlighting the Overhead vs Security Pareto frontier.
+    - Fig14_Scatter_Delay_Throughput: Scatter plot of Secure Delay vs Secure Throughput.
+    - Fig15_Scatter_Energy_Utility: Scatter plot of Energy Consumption vs Utility.
+    - Fig16_Correlation_Heatmap: Pearson correlation matrix across key performance and security metrics.
+    - Fig17_Radar_Chart: Multi-axis radar chart showing normalized performance across 7 dimensions.
+    - Fig18_Pie_SelectedCrypto: Pie chart showing Selected_Crypto distribution.
+    - Fig19_Pie_SelectedLinkSec: Pie chart showing Selected_Link_Sec distribution.
+    - Fig20_CountPlot_LinkSelection: Bar comparison showing link selection shift (Original vs Secure).
+    - Fig21_Stacked_Security: Stacked bar chart showing relative contribution of security submetrics.
+    - Fig22_CDF_CryptoTime: Cumulative Distribution Function of Crypto Time.
+    - Fig23_CDF_SecurityScore: CDF of Security Score.
+    - Fig24_CDF_SecureDelay: CDF of Secure Delay.
+    - Fig25_Hist_KDE_SecurityScore: Combined histogram and KDE of Security Score.
+    - Fig26_Hist_KDE_CryptoUtility: Combined histogram and KDE of Crypto Utility.
+    - Fig27_Parallel_Coordinates: Parallel coordinates plot mapping multi-dimensional trade-offs.
+    - Fig28_Pair_Plot: Pairwise scatter matrix across key metrics.
+    - Fig29_Feature_Importance: Gini feature importances from Random Forest model predicting decision outputs.
+    - Fig30_Summary_Dashboard: 4-panel integrated executive summary dashboard.
+
+--------------------------------------------------------------------------------
+6. EMPIRICAL RESULTS & STATISTICAL COMPARISON
+--------------------------------------------------------------------------------
+Key performance statistics across 10,252 dataset rows:
+
+6.1. Metric Comparison Summary (Mean values):
+┌─────────────────────────┬──────────────┬─────────────┬──────────┬──────────────┬───────────────┐
+│ Metric                  │ ML-KEM+ML-DSA│ ECC+ECDSA   │ RSA-2048 │ Kyber+Falcon │ Kyber+SPHINCS+│
+│                         │  (Proposed)  │ (Classical) │(Classical│ (PQC Bench)  │  (PQC Bench)  │
+├─────────────────────────┼──────────────┼─────────────┼──────────┼──────────────┼───────────────┤
+│ Total Crypto Time (ms)  │    0.2201    │   0.2622    │  1.8075  │    3.3942    │   133.6378    │
+│ Security Score (0-1)    │    0.9241    │   0.8653    │  0.8597  │    0.9216    │     0.9236    │
+│ Secure Throughput (Mbps)│   107.84     │  107.20     │ 88.53    │   75.70      │     6.14      │
+│ Crypto Overhead (0-1)   │    0.1373    │   0.0010    │  0.0176  │    0.0810    │     0.5257    │
+│ Crypto Utility Score    │    0.2582    │   0.2705    │  0.2220  │    0.1875    │    -0.0447    │
+│ Energy (μJ)             │   330.15     │  393.32     │ 2711.21  │  5091.35     │ 200,456.63    │
+│ CPU Utilization (%)     │    0.2201    │   0.2622    │  1.8075  │    3.3942    │    99.995%    │
+│ Memory Footprint (Bytes)│ 13,921.2     │   319.7     │ 1,536.5  │  7,540.2     │ 12,625.1      │
+└─────────────────────────┴──────────────┴─────────────┴──────────┴──────────────┴───────────────┘
+
+6.2. Percentage Improvements (Proposed ML-KEM+ML-DSA vs Best Classical ECC+ECDSA):
+  • Security Score:       +6.79% Improvement (0.9241 vs 0.8653, Quantum-Resistant)
+  • Crypto Time:          -16.06% Faster Execution (0.2201ms vs 0.2622ms)
+  • Energy Consumption:   -16.06% Lower Energy (330.15μJ vs 393.32μJ)
+  • Secure Throughput:    +0.59% Higher Throughput (107.84 Mbps vs 107.20 Mbps)
+  • Memory Overhead:      +4,255% Higher Memory (13.92 kB vs 0.32 kB, lattice key state cost)
+
+6.3. Decision Selection Distributions:
+  • Selected_Crypto Distribution (Utility-based argmax):
+    - ECC+ECDSA: 9,866 samples (96.23%) ➔ Chosen when overhead constraint dominates
+    - RSA-2048: 367 samples (3.58%)
+    - ML-KEM+ML-DSA: 19 samples (0.19%) ➔ Pure utility argmax on current weights
+  • Selected_Link Distribution Shift:
+    - Original Link: Hybrid (46.57%), RF (30.18%), VLC (23.25%)
+    - Secure PQC Link: Hybrid (37.80%), RF (32.52%), VLC (29.68%)
+    ➔ Security integration shifts ~8.8% of transmissions to dedicated RF/VLC links to optimize interception risk.
+
+--------------------------------------------------------------------------------
+7. DEVELOPER GUIDE FOR EXTENDING AND APPENDING CODES
+--------------------------------------------------------------------------------
+This section provides step-by-step instructions for future developers to append 
+new algorithms, models, features, or figures to the codebase.
+
+7.1. How to Add a New Cryptographic Scheme to `add_pqc_layer.py`:
+     1. Open `add_pqc_layer.py`.
+     2. Add your scheme definition dictionary to the `SCHEMES` table (around line 48):
+        ```python
+        SCHEMES["PQC_BIKE_HQC"] = dict(
+            kem_keygen=150, kem_encaps=200, kem_decaps=250,
+            sig_keygen=60, sig_sign=90, sig_verify=70,
+            pk_kem=1541, sk_kem=3110, ct_kem=1541,
+            pk_sig=1952, sk_sig=4000, sig_len=3293,
+            cv_keygen=0.10, cv_kem=0.10, cv_sign=0.15, cv_verify=0.05,
+            quantum_safe=True,
+            eavesdrop_penalty=0.00,
+        )
+        ```
+     3. Add your scheme's baseline security vector to `SECURITY_BASE` (around line 100):
+        ```python
+        # Order: [Confidentiality, Authentication, KeySecurity, Integrity, Replay, PhysSec]
+        SECURITY_BASE["PQC_BIKE_HQC"] = [0.95, 0.93, 0.95, 0.97, 0.95, 0.85]
+        ```
+     4. Run `python add_pqc_layer.py` to automatically update `Final_Dataset_with_PQC.csv`.
+     5. Update `SNAMES` in `compute_stats.py`, `plot_pqc_figures_part1.py`, and `plot_pqc_figures_part2.py`.
+
+7.2. How to Add Machine Learning / Deep Learning Models:
+     To train a predictive model (e.g., Random Forest, XGBoost, MLP, or RL agent) for real-time link/crypto selection:
+     ```python
+     import pandas as pd
+     from sklearn.model_selection import train_test_split
+     from sklearn.ensemble import RandomForestClassifier
+     from sklearn.metrics import classification_report
+
+     df = pd.read_csv("Final_Dataset_with_PQC.csv")
+     
+     # Feature columns (physical & channel state)
+     features = ["Vehicle_Speed_kmh", "Distance_m", "SNR_RF_dB", "SNR_VLC_dB", 
+                 "SINR_RF_dB", "SINR_VLC_dB", "LOS", "RF_BER", "VLC_BER"]
+     
+     X = df[features]
+     y = df["Selected_Crypto"]
+
+     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+     clf = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42)
+     clf.fit(X_train, y_train)
+
+     print(classification_report(y_test, clf.predict(X_test)))
+     ```
+
+7.3. How to Add New Figures (Figures 31+):
+     1. Open `plot_pqc_figures_part2.py` or create `plot_pqc_figures_part3.py`.
+     2. Follow the established plot styling template:
+        ```python
+        fig, ax = plt.subplots(figsize=(8, 6))
+        # Add plotting code here
+        ax.set_title("Figure 31: Title Description", fontweight="bold")
+        save(fig, "Fig31_New_Metric_Plot")
+        ```
+
+7.4. Maintenance & Execution Checklist:
+     - Always run `python add_pqc_layer.py` first when changing parameters or dataset inputs.
+     - Verify zero NaN values: check printed log `[OK] No NaN values in output dataset.`
+     - Run `python compute_stats.py` to confirm statistical bounds.
+     - Run `python plot_pqc_figures_part1.py` and `python plot_pqc_figures_part2.py` to refresh all 60 PDF/PNG figures in `PQC_Figures/`.
+
+================================================================================
+END OF SUMMARY FILE
+================================================================================

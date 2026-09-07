@@ -1,0 +1,10 @@
+ThreatLevel,CryptoScheme,PctSecure,PctSecure_std
+Low,ECC-ECDSA,48,0
+Low,Hybrid Kyber-ECC,32,0
+Low,PQC ML-KEM/ML-DSA,20,0
+Medium,ECC-ECDSA,10,0
+Medium,Hybrid Kyber-ECC,52,0
+Medium,PQC ML-KEM/ML-DSA,38,0
+High,ECC-ECDSA,6,0
+High,Hybrid Kyber-ECC,38,0
+High,PQC ML-KEM/ML-DSA,56,0

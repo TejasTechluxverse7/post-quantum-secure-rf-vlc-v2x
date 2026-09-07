@@ -1,0 +1,43 @@
+Fig,Metric,Ref,Rec,AbsErr,PctErr
+Fig1,RF Capacity (Mbps),110.0,110.0,0.0,0.0
+Fig1,RF Delay (ms),12.0,12.0,0.0,0.0
+Fig1,RF BER,1e-06,1e-06,0.0,0.0
+Fig1,RF Outage,0.05,0.05,0.0,0.0
+Fig1,RF Throughput (Mbps),98.0,98.0,0.0,0.0
+Fig1,VLC Capacity (Mbps),150.0,150.0,0.0,0.0
+Fig1,VLC Delay (ms),6.0,6.0,0.0,0.0
+Fig1,VLC BER,2e-07,1.9999999999999996e-07,0.0,0.0
+Fig1,VLC Outage,0.03,0.03,0.0,0.0
+Fig1,VLC Throughput (Mbps),135.0,135.0,0.0,0.0
+Fig1,Hybrid Capacity (Mbps),190.0,190.0,0.0,0.0
+Fig1,Hybrid Delay (ms),3.0,3.0,0.0,0.0
+Fig1,Hybrid BER,1e-09,1.0000000000000003e-09,0.0,0.0
+Fig1,Hybrid Outage,0.008,0.008,0.0,0.0
+Fig1,Hybrid Throughput (Mbps),175.0,175.0,0.0,0.0
+Fig2,Hybrid %,46.6,46.6,0.0,0.0
+Fig2,RF %,30.2,30.2,0.0,0.0
+Fig2,VLC %,23.3,23.3,0.0,0.0
+Fig3a,ECC KeyGen(s),0.000109,0.00010899999999995878,0.0,0.0
+Fig3b,ECC Encap(s),3.2e-05,3.199999999999348e-05,0.0,0.0
+Fig3c,ECC EncSign(s),0.000205,0.00020499999999999864,0.0,0.0
+Fig3d,ECC DecVerify(s),0.000208,0.00020799999999999904,0.0,0.0
+Fig3a,PQC KeyGen(s),0.000448,0.0004479999999999651,0.0,0.0
+Fig3b,PQC Encap(s),0.000112,0.00011199999999999069,0.0,0.0
+Fig3c,PQC EncSign(s),0.00101,0.0010099999999999968,0.0,0.0
+Fig3d,PQC DecVerify(s),0.00276,0.002759999999999965,0.0,0.0
+Fig3a,Hybrid KeyGen(s),0.000756,0.0007559999999999599,0.0,0.0
+Fig3b,Hybrid Encap(s),0.000169,0.00016899999999999045,0.0,0.0
+Fig3c,Hybrid EncSign(s),0.000306,0.0003059999999999979,0.0,0.0
+Fig3d,Hybrid DecVerify(s),0.000372,0.00037199999999999717,0.0,0.0
+Fig4a,ECC PK(B),91.0,91.0,0.0,0.0
+Fig4a,ECC CT(B),48.0,48.0,0.0,0.0
+Fig4a,ECC Sig(B),72.0,72.0,0.0,0.0
+Fig4a,PQC PK(B),1184.0,1184.0,0.0,0.0
+Fig4a,PQC CT(B),1088.0,1088.0,0.0,0.0
+Fig4a,PQC Sig(B),3309.0,3309.0,0.0,0.0
+Fig4a,Hybrid PK(B),1228.0,1228.0,0.0,0.0
+Fig4a,Hybrid CT(B),1120.0,1120.0,0.0,0.0
+Fig4a,Hybrid Sig(B),72.0,72.0,0.0,0.0
+Fig5c,ECC SecScore,0.45,0.45,0.0,0.0
+Fig5c,PQC SecScore,0.92,0.92,0.0,0.0
+Fig5c,Hybrid SecScore,0.85,0.85,0.0,0.0

@@ -1,0 +1,65 @@
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# ─── Virtual environments ─────────────────────────────────────────────────────
+venv/
+env/
+.env
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ─── Jupyter / IPython ────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ─── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Logs / Temp files ────────────────────────────────────────────────────────
+*.log
+*.tmp
+*.bak
+*.orig
+logs/
+
+# ─── Build / Compiled ─────────────────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# ─── Large intermediate / redundant figure folders ────────────────────────────
+figures/
+figures_rf/
+final_figures/
+ieee_figures/
+F Figures/
+
+# ─── Personal / manuscript files not for public release ──────────────────────
+iit_d_manu.pdf
+Final_Manuscript*.tex
+Final_Utility_Function_Framework_RFVLC_PQC.docx
+
+# ─── Redundant / test dataset ─────────────────────────────────────────────────
+Final_Dataset_test.csv
+
+# ─── OS files ─────────────────────────────────────────────────────────────────
+desktop.ini
+.DS_Store
+
+# ─── liboqs native build path (local machine-specific) ───────────────────────
+E:/pqc_build_tools/
